@@ -1,0 +1,199 @@
+# Lab: Privileged Identity Management (PIM)
+## Group-Based Governance of the Security Reader Role
+
+---
+
+## Lab Purpose
+
+This lab demonstrates how to use **Privileged Identity Management (PIM)** to control **tenant-wide administrative access** by:
+
+- Assigning a Microsoft Entra directory role to a group
+- Making the role **eligible**, not always active
+- Requiring explicit activation with justification
+- Enforcing automatic expiration of privilege
+
+The goal is to implement **just-in-time privileged access**, not standing administrative rights.
+
+---
+
+## Core Concept (SimplifyDeep)
+
+**Security Reader** is a **Microsoft Entra directory role**.
+
+Directory roles grant **tenant-level administrative authority**, not application access.
+
+Best practice is:
+- Do NOT assign directory roles directly to users
+- Assign directory roles to **groups**
+- Govern those groups using **Privileged Identity Management (PIM)**
+
+This lab implements that pattern end-to-end.
+
+---
+
+## Objects Used in This Lab
+
+- Group: `Knicks Security Reader Group`
+  - Type: Security group
+  - Members: initially empty
+- Directory Role: Security Reader
+- User: One test user (no roles, no groups initially)
+
+No applications, no access packages, no access reviews in this lab.
+
+---
+
+## Step 1 — Create the Privileged Boundary (Group)
+
+A security group named `Knicks Security Reader Group` was created.
+
+Purpose of the group:
+- Represent the privileged boundary for Security Reader access
+- Act as the single control point for who may ever gain this role
+
+At creation time:
+- No members were added
+- No owners were required
+- No PIM configuration was applied yet
+
+This establishes the **authorization container** before adding people.
+
+---
+
+## Step 2 — Assign the Security Reader Role to the Group (Eligible)
+
+The **Security Reader** directory role was assigned to the group using **PIM**.
+
+Assignment characteristics:
+- Assignment type: Eligible
+- Eligibility duration: Permanent
+- Active assignments: None
+
+Meaning:
+- Group membership does NOT grant immediate privilege
+- Users must explicitly activate the role
+
+This is the foundational PIM pattern.
+
+---
+
+## Step 3 — Configure PIM Activation Guardrails
+
+On the **Security Reader** role, activation settings were configured as follows:
+
+- Require activation: Yes
+- Require justification: Yes
+- Maximum activation duration: 1 hour
+- Conditional Access authentication context: Not used
+
+Enforcement outcome:
+- No standing administrative access
+- Privilege must be consciously activated
+- Privilege automatically expires
+- All activations are logged and auditable
+
+This step provides the primary risk-reduction control.
+
+---
+
+## Step 4 — Add a User to the Group (Eligibility Only)
+
+One test user was created in Microsoft Entra ID.
+
+That user was added as a **member** of `Knicks Security Reader Group`.
+
+Result:
+- User became **eligible** for the Security Reader role
+- User did NOT gain active privilege
+- No administrative access was granted yet
+
+This confirms:
+Group membership ≠ active privilege.
+
+---
+
+## Step 5 — Test Privilege Activation
+
+Signed in as the test user, the following occurred:
+
+- Navigated to Privileged Identity Management
+- Opened My roles
+- Activated the Security Reader role
+- Provided justification
+- Activation succeeded for 1 hour
+
+Observed behavior:
+- Role status changed from Eligible to Active
+- Privilege will automatically deactivate after the time window
+
+This validated the full PIM lifecycle.
+
+---
+
+## What Was Built (ConnectionDeep Summary)
+
+This lab implemented a four-layer control chain:
+
+1. Group  
+   Defines who could ever be privileged
+
+2. Directory Role (Security Reader)  
+   Defines what privilege exists
+
+3. PIM Eligibility and Activation  
+   Defines when privilege is allowed
+
+4. User Activation Event  
+   Represents actual use of privilege
+
+Each layer is independent, auditable, and reversible.
+
+---
+
+## What This Lab Is Not
+
+- Not application access
+- Not entitlement management
+- Not access reviews
+
+This lab focuses exclusively on **privileged directory role governance**.
+
+---
+
+## Key Exam-Relevant Takeaways (SC-300)
+
+- Directory roles should be assigned to groups, not users
+- Privileged Identity Management should enforce:
+  - Eligible assignments
+  - Just-in-time activation
+  - Time-bound privilege
+- Group membership alone must never equal admin power
+
+This pattern is directly tested in SC-300.
+
+---
+
+## End State
+
+- Group exists
+- Security Reader role assigned as Eligible
+- Activation guardrails enforced
+- One user successfully activated privilege
+- No standing administrative access
+
+Lab complete.
+
+---
+
+## Next Lab Options (Builds on This)
+
+From this exact state, the next logical labs are:
+
+1. Add Entitlement Management  
+   Use an access package to govern who may join the group
+
+2. Add Access Reviews  
+   Periodically revalidate group membership
+
+3. Repeat the pattern for an application  
+   Same model, but the group grants application access instead of a directory role
